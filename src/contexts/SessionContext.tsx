@@ -27,10 +27,18 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [isResolvingSession, setIsResolvingSession] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setIsResolvingSession(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        setSession(data.session);
+      })
+      .catch((error) => {
+        console.error('Failed to resolve session:', error);
+        setSession(null);
+      })
+      .finally(() => {
+        setIsResolvingSession(false);
+      });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);

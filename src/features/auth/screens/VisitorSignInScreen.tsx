@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { signInVisitor } from '@features/auth/api/auth';
+import { signInVisitorTestMode } from '@features/auth/api/auth';
 import { Button } from '@shared/components/Button';
 import { TextField } from '@shared/components/TextField';
 import { colors } from '@shared/theme/colors';
 import { spacing } from '@shared/theme/spacing';
 import { typography } from '@shared/theme/typography';
 
+// Test-mode: just a name, no email/password. Real visitor accounts come later.
 export function VisitorSignInScreen() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -18,7 +18,7 @@ export function VisitorSignInScreen() {
     setError(null);
     setLoading(true);
     try {
-      await signInVisitor(email.trim(), password);
+      await signInVisitorTestMode(displayName.trim());
       // No manual navigation needed — SessionContext picks up the new session
       // and RootNavigator switches to the Visitor stack automatically.
     } catch (err) {
@@ -30,17 +30,10 @@ export function VisitorSignInScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={[typography.h2, styles.title]}>Sign In</Text>
-      <TextField
-        label="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        placeholder="you@example.com"
-      />
-      <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" />
+      <Text style={[typography.h2, styles.title]}>Welcome</Text>
+      <TextField label="Name" value={displayName} onChangeText={setDisplayName} placeholder="Your name" />
       {error ? <Text style={[typography.caption, styles.error]}>{error}</Text> : null}
-      <Button label="Sign In" onPress={handleSubmit} loading={loading} disabled={!email || !password} />
+      <Button label="Continue" onPress={handleSubmit} loading={loading} disabled={!displayName} />
     </View>
   );
 }

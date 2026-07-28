@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import { AttractionListScreen } from '@features/visitor/screens/AttractionListScreen';
+import { AttractionsStackNavigator } from '@features/visitor/navigation/AttractionsStackNavigator';
 
 export type VisitorTabParamList = {
   Attractions: undefined;
@@ -12,7 +12,7 @@ const Tab = createBottomTabNavigator<VisitorTabParamList>();
 export function VisitorTabNavigator() {
   return (
     <Tab.Navigator screenOptions={{ headerShown: false }}>
-      <Tab.Screen name="Attractions" component={AttractionListScreen} />
+      <Tab.Screen name="Attractions" component={AttractionsStackNavigator} />
     </Tab.Navigator>
   );
 }

@@ -30,25 +30,12 @@ async function upsertProfile(params: {
   if (error) throw error;
 }
 
-export async function signUpVisitor(email: string, password: string, displayName: string) {
-  const { data, error } = await supabase.auth.signUp({ email, password });
-  if (error) throw error;
-  if (!data.user) throw new Error('Sign up did not return a user.');
-  await upsertProfile({ userId: data.user.id, role: 'visitor', displayName });
-  return data;
-}
-
-export async function signInVisitor(email: string, password: string) {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-  return data;
-}
-
-// Test-mode: any ID/password is accepted. A real (anonymous) Supabase session backs it
-// so RLS/auth.uid() keeps working — only the credential CHECK is skipped. If a session
-// (anonymous or not) already exists on this device, it's reused instead of minting a new
-// anonymous user each time, so a worker's approved attraction permissions survive app
-// restarts. Swapping in real worker/manager auth later only touches this function.
+// Test-mode for all three roles: no password/email verification, just a name. A real
+// (anonymous) Supabase session backs it so RLS/auth.uid() keeps working — only the
+// credential CHECK is skipped. If a session already exists on this device, it's reused
+// instead of minting a new anonymous user each time, so a worker's approved attraction
+// permissions (or a visitor's queue tickets) survive app restarts. Swapping in real
+// email/password or worker/manager auth later only touches this file.
 async function getOrCreateAnonymousSession() {
   const { data } = await supabase.auth.getSession();
   if (data.session) return data.session;
@@ -57,6 +44,12 @@ async function getOrCreateAnonymousSession() {
   if (error) throw error;
   if (!signInData.session) throw new Error('Sign in did not return a session.');
   return signInData.session;
+}
+
+export async function signInVisitorTestMode(displayName: string) {
+  const session = await getOrCreateAnonymousSession();
+  await upsertProfile({ userId: session.user.id, role: 'visitor', displayName });
+  return session;
 }
 
 export async function signInWorkerTestMode(workerId: string) {

@@ -1,10 +1,8 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { AttractionManageScreen } from '@features/worker/screens/AttractionManageScreen';
 import { WorkerAttractionListScreen } from '@features/worker/screens/WorkerAttractionListScreen';
-
-export type WorkerStackParamList = {
-  WorkerAttractionList: undefined;
-};
+import type { WorkerStackParamList } from '@features/worker/navigation/types';
 
 const Stack = createNativeStackNavigator<WorkerStackParamList>();
 
@@ -16,6 +14,7 @@ export function WorkerStackNavigator() {
         component={WorkerAttractionListScreen}
         options={{ title: 'Attractions' }}
       />
+      <Stack.Screen name="AttractionManage" component={AttractionManageScreen} options={{ title: 'Manage' }} />
     </Stack.Navigator>
   );
 }

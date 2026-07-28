@@ -50,6 +50,10 @@ export interface Database {
           name: string;
           capacity_per_round: number;
           status: AttractionStatus;
+          access_gate_open: boolean;
+          safety_bars_locked: boolean;
+          emergency_mode: boolean;
+          clearance_confirmed: boolean;
           created_at: string;
         };
         Insert: Partial<Database['public']['Tables']['attractions']['Row']> & { park_id: string; name: string };
@@ -123,6 +127,18 @@ export interface Database {
       };
       advance_round: {
         Args: { p_attraction_id: string };
+        Returns: void;
+      };
+      delete_all_queues: {
+        Args: Record<PropertyKey, never>;
+        Returns: void;
+      };
+      attraction_queue_counts: {
+        Args: Record<PropertyKey, never>;
+        Returns: { attraction_id: string; waiting_count: number }[];
+      };
+      set_ride_control: {
+        Args: { p_attraction_id: string; p_field: string; p_value: boolean };
         Returns: void;
       };
     };
